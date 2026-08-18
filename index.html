@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SJJ NOTES</title>
+  <style>
+    :root {
+      --primary: #2d3748;
+      --accent: #4a5568;
+      --bg: #f7fafc;
+      --panel-bg: #ffffff;
+      --line-color: #cbd5e0;
+      --line-spacing: 8mm;
+      --margin-x: 20mm;
+      --margin-y: 20mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--primary);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 사이드바 컨트롤 패널 */
+    .sidebar {
+      width: 320px;
+      min-width: 320px;
+      background: var(--panel-bg);
+      border-right: 1px solid #e2e8f0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.03);
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #1a202c;
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: #3182ce;
+    }
+
+    .control-group select,
+    .control-group input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .control-group input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      cursor: pointer;
+      background: none;
+    }
+
+    .btn-print {
+      margin-top: auto;
+      padding: 14px;
+      background-color: #2b6cb0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-print:hover {
+      background-color: #2c5282;
+    }
+
+    /* 미리보기 뷰어 */
+    .preview-area {
+      flex: 1;
+      padding: 40px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background-color: #edf2f7;
+    }
+
+    /* A4 실제 규격 (210mm x 297mm) */
+    .page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      padding: var(--margin-y) var(--margin-x);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--line-color);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #2d3748;
+      border: none;
+      outline: none;
+      width: 65%;
+      background: transparent;
+    }
+
+    .sheet-meta {
+      font-size: 0.85rem;
+      color: #718096;
+      display: flex;
+      gap: 16px;
+    }
+
+    .sheet-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 노트 라인 스타일 패턴 */
+    .pattern-ruled {
+      background-image: linear-gradient(to bottom, transparent calc(var(--line-spacing) - 1px), var(--line-color) var(--line-spacing));
+      background-size: 100% var(--line-spacing);
+    }
+
+    .pattern-grid {
+      background-image: 
+        linear-gradient(to right, var(--line-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--line-color) 1px, transparent 1px);
+      background-size: var(--line-spacing) var(--line-spacing);
+    }
+
+    .pattern-dot {
+      background-image: radial-gradient(var(--line-color) 1px, transparent 1px);
+      background-size: var(--line-spacing) var(--line-spacing);
+    }
+
+    .pattern-blank {
+      background: transparent;
+    }
+
+    /* 인쇄 전용 스타일 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #fff;
+        display: block;
+      }
+      .sidebar {
+        display: none !important;
+      }
+      .preview-area {
+        padding: 0;
+        background: transparent;
+        display: block;
+      }
+      .page-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: avoid;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 설정 패널 -->
+  <aside class="sidebar">
+    <div class="brand">SJJ NOTES</div>
+
+    <div class="control-group">
+      <label for="noteType">노트 종류</label>
+      <select id="noteType">
+        <option value="pattern-ruled">줄노트 (Ruled)</option>
+        <option value="pattern-grid">모눈종이 (Grid)</option>
+        <option value="pattern-dot">도트 (Dot)</option>
+        <option value="pattern-blank">무제 (Blank)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="spacing">간격 <span id="spacingVal">8mm</span></label>
+      <input type="range" id="spacing" min="5" max="15" step="0.5" value="8">
+    </div>
+
+    <div class="control-group">
+      <label for="lineColor">선 색상</label>
+      <input type="color" id="lineColor" value="#cbd5e0">
+    </div>
+
+    <div class="control-group">
+      <label for="marginSize">여백 크기 <span id="marginVal">20mm</span></label>
+      <input type="range" id="marginSize" min="10" max="35" step="1" value="20">
+    </div>
+
+    <div class="control-group">
+      <label for="headerToggle">상단 헤더 표시</label>
+      <select id="headerToggle">
+        <option value="flex">표시</option>
+        <option value="none">숨김</option>
+      </select>
+    </div>
+
+    <button class="btn-print" id="btnPrint">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"></path>
+        <path d="M6 14h12v8H6z"></path>
+      </svg>
+      A4 인쇄하기
+    </button>
+  </aside>
+
+  <!-- 실시간 미리보기 영역 -->
+  <main class="preview-area">
+    <div class="page-sheet" id="noteSheet">
+      <div class="sheet-header" id="sheetHeader">
+        <input type="text" class="sheet-title" placeholder="제목을 입력하세요..." value="SJJ NOTE">
+        <div class="sheet-meta">
+          <span>DATE: ____ . __ . __</span>
+          <span>PAGE: ____</span>
+        </div>
+      </div>
+      <div class="sheet-body pattern-ruled" id="sheetBody"></div>
+    </div>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const spacingInput = document.getElementById('spacing');
+    const spacingVal = document.getElementById('spacingVal');
+    const noteType = document.getElementById('noteType');
+    const sheetBody = document.getElementById('sheetBody');
+    const lineColor = document.getElementById('lineColor');
+    const marginSize = document.getElementById('marginSize');
+    const marginVal = document.getElementById('marginVal');
+    const headerToggle = document.getElementById('headerToggle');
+    const sheetHeader = document.getElementById('sheetHeader');
+    const btnPrint = document.getElementById('btnPrint');
+
+    // 간격 조절
+    spacingInput.addEventListener('input', (e) => {
+      const val = `${e.target.value}mm`;
+      root.style.setProperty('--line-spacing', val);
+      spacingVal.textContent = val;
+    });
+
+    // 노트 템플릿 변경
+    noteType.addEventListener('change', (e) => {
+      sheetBody.className = `sheet-body ${e.target.value}`;
+    });
+
+    // 선 색상 조절
+    lineColor.addEventListener('input', (e) => {
+      root.style.setProperty('--line-color', e.target.value);
+    });
+
+    // 여백 조절
+    marginSize.addEventListener('input', (e) => {
+      const val = `${e.target.value}mm`;
+      root.style.setProperty('--margin-x', val);
+      root.style.setProperty('--margin-y', val);
+      marginVal.textContent = val;
+    });
+
+    // 헤더 on/off
+    headerToggle.addEventListener('change', (e) => {
+      sheetHeader.style.display = e.target.value;
+    });
+
+    // 인쇄 실행
+    btnPrint.addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>
